@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>TCP/IP Encapsulation Simulator</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background-color: #f4f7f6; margin: 20px; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-radius: 10px; }
+        h1, h2 { text-align: center; color: #333; }
+        textarea { width: 100%; height: 80px; padding: 10px; font-family: monospace; font-size: 1.1em; box-sizing: border-box; margin-bottom: 10px; }
+        .layer { border: 1px solid #ccc; border-radius: 5px; margin-top: 15px; padding: 10px; }
+        .layer-title { font-weight: bold; font-size: 1.2em; margin-bottom: 5px; }
+        .header { color: #007bff; font-weight: bold; }
+        .data { color: #28a745; }
+        .payload { color: #dc3545; }
+        pre { white-space: pre-wrap; word-wrap: break-word; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>TCP/IP Encapsulation Simulator</h1>
+
+    <div class="layer">
+        <div class="layer-title">Layer 5: Application Data</div>
+        <textarea id="app-data" placeholder="Type your data here, e.g., 'Hello World'">Hello World</textarea>
+    </div>
+
+    <div class="layer">
+        <div class="layer-title">Layer 4: TCP Segment</div>
+        <pre id="tcp-segment"></pre>
+    </div>
+
+    <div class="layer">
+        <div class="layer-title">Layer 3: IP Packet</div>
+        <pre id="ip-packet"></pre>
+    </div>
+    
+    <div class="layer">
+        <div class="layer-title">Layer 2: Ethernet Frame</div>
+        <pre id="eth-frame"></pre>
+    </div>
+
+</div>
+
+<script>
+    const appDataInput = document.getElementById('app-data');
+
+    function simulate() {
+        const data = appDataInput.value;
+
+        // 1. Application Data becomes TCP Payload
+        const tcpPayload = `<span class="data">${data}</span>`;
+        
+        // 2. Encapsulate in TCP Header
+        const tcpHeader = `<span class="header">[TCP Hdr: SrcPort=49152, DstPort=80]</span>`;
+        const tcpSegment = tcpHeader + tcpPayload;
+        document.getElementById('tcp-segment').innerHTML = tcpSegment;
+
+        // 3. Encapsulate TCP Segment in IP Header
+        const ipHeader = `<span class="header">[IP Hdr: Src=192.168.1.10, Dst=93.184.216.34]</span>`;
+        const ipPacket = ipHeader + `<span class="payload">{ ${tcpSegment} }</span>`;
+        document.getElementById('ip-packet').innerHTML = ipPacket;
+
+        // 4. Encapsulate IP Packet in Ethernet Header/Trailer
+        const ethHeader = `<span class="header">[Eth Hdr: Src=AA:BB:CC:11:22:33, Dst=DD:EE:FF:44:55:66]</span>`;
+        const ethTrailer = `<span class="header">[FCS]</span>`;
+        const ethFrame = ethHeader + `<span class="payload">{ ${ipPacket} }</span>` + ethTrailer;
+        document.getElementById('eth-frame').innerHTML = ethFrame;
+    }
+
+    // Run simulation on input change
+    appDataInput.addEventListener('input', simulate);
+    // Initial run
+    simulate();
+</script>
+
+</body>
+</html>
